@@ -29,7 +29,7 @@ Nothing reaches production except through a pull request into `main`.
 2. Commit with **explicit paths**: `git add -- src/app/sign-in.tsx tests/`. Never `git add -A` or `git add .`.
 3. `git push -u origin short-branch-name`. Vercel builds a **preview** automatically (flags set in Preview are ON).
 4. Open a pull request into `main`. The `check` job (typecheck + tests) must be green. `main` is protected: PR only, CI required, no exceptions for admins.
-5. Merge. Vercel deploys `main` to **production** (https://movie-minigames.vercel.app). Flags are OFF there unless set for Production.
+5. Merge. Vercel deploys `main` to **production** (https://movie-minigames-gamma.vercel.app). Flags are OFF there unless set for Production.
 
 A local `pre-push` hook (`.githooks/`, enable with `npm run setup:hooks`) refuses any push to `main` and lists the commits that would have gone out.
 
