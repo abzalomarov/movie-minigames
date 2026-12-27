@@ -1,0 +1,7 @@
+HOME(390px): Movie Minigames | Quick games inspired by the films you love. | G | Continue with Google | or with email | EMAIL | PASSWORD | Sign in | Forgot password? | New here? | Create an account | Movie Minigames is an independent fan project. It is not affiliated with, sponsored or endorsed by any film studio. Movie titles are shown for reference only.
+[net FAILED] OPTIONS https://njtkiabnhydjnuhmgccs.supabase.co/auth/v1/token?grant_type=password net::ERR_NAME_NOT_RESOLVED
+[net FAILED] POST https://njtkiabnhydjnuhmgccs.supabase.co/auth/v1/token?grant_type=password net::ERR_NAME_NOT_RESOLVED
+[console.error] Failed to load resource: net::ERR_NAME_NOT_RESOLVED
+AFTER SIGN-IN with bad creds: Movie Minigames | Quick games inspired by the films you love. | G | Continue with Google | or with email | EMAIL | PASSWORD | Can't reach the server. Check your connection and try again in a minute. | Sign in | Forgot password? | New here? | Create an account | Movie Minigames is an independent fan project. It is not affiliated with, sponsored or endorsed by any film studio. Movie titles are shown for reference only.
+SIGN-UP: Create account | G | Continue with Google | or with email | EMAIL | PASSWORD | CONFIRM PASSWORD | Create account | Next, you’ll add a few details and pick the genres you like.
+ABOUT (signed out) -> /sign-in

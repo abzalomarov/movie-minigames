@@ -1,0 +1,14 @@
+{
+  "slug": "string-the-bow",
+  "name": "String the Bow",
+  "description": "Bend the old horn bow and hook its string without cracking it, then hold the barred hall against the suitors with a quiver of arrows.",
+  "movieTmdbId": 1368337,
+  "genres": [28, 12, 14],
+  "ageRating": 13,
+  "orientation": "landscape",
+  "version": "1.0.0",
+  "icon": "icon.png",
+  "source": "../../../String a bow",
+  "include": ["index.html", "css/", "js/", "CREDITS.txt"],
+  "entry": "index.html"
+}

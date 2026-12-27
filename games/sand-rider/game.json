@@ -1,0 +1,14 @@
+{
+  "slug": "sand-rider",
+  "name": "Sand Rider",
+  "description": "Ride a giant sandworm across the dunes and swallow the armoured invaders. Every bite makes the worm longer, so dodge the rocks and your own tail.",
+  "movieTmdbId": 438631,
+  "genres": [878, 12],
+  "ageRating": 9,
+  "orientation": "any",
+  "version": "1.0.0",
+  "icon": "icon.png",
+  "source": "../../../Dune Worm",
+  "include": ["index.html", "css/", "js/", "CREDITS.txt"],
+  "entry": "index.html"
+}

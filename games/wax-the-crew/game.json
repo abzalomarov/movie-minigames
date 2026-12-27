@@ -1,0 +1,14 @@
+{
+  "slug": "wax-the-crew",
+  "name": "Wax the Crew",
+  "description": "Sirens are singing and your crew wants to jump overboard. Run across the deck and seal their ears with wax before three of them leap into the sea.",
+  "movieTmdbId": 1368337,
+  "genres": [12, 14],
+  "ageRating": 9,
+  "orientation": "landscape",
+  "version": "1.0.0",
+  "icon": "icon.png",
+  "source": "../../../Odyssey Bow",
+  "include": ["index.html", "css/", "js/", "CREDITS.txt"],
+  "entry": "index.html"
+}

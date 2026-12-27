@@ -1,98 +1,129 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { router, Stack, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { LegalFooter } from '@/components/attribution';
+import { GameRow, MovieRow } from '@/components/rows';
+import { ErrorText, Loading, Muted, Segmented } from '@/components/ui';
+import { type CatalogGame, type CatalogMovie, getGames, getMovies, type SortMode } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { colors, spacing } from '@/lib/theme';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+type View_ = 'games' | 'movies';
+
+// Main page (requirement 4): a Minigames/Movies toggle, each sortable by popularity or relevance.
+export default function Main() {
+  const { profile } = useAuth();
+  const [view, setView] = useState<View_>('games');
+  const [sort, setSort] = useState<SortMode>('popularity');
+  const [games, setGames] = useState<CatalogGame[] | null>(null);
+  const [movies, setMovies] = useState<CatalogMovie[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      if (view === 'games') setGames(await getGames(sort));
+      else setMovies(await getMovies(sort));
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load');
+    }
+  }, [view, sort]);
+
+  // Reload whenever the screen is shown, so newly published games appear without an app update.
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
   );
-}
 
-export default function HomeScreen() {
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  };
+
+  const openGame = (g: CatalogGame) => {
+    if (g.locked) return Alert.alert(`Rated ${g.age_rating}+`, 'This game is not available for your age.');
+    router.push(`/game/${g.slug}`);
+  };
+
+  const header = (
+    <View style={styles.controls}>
+      <Segmented label="View" value={view} onChange={setView}
+        options={[{ value: 'games', label: 'Minigames' }, { value: 'movies', label: 'Movies' }]} />
+      <View style={styles.sortRow}>
+        <Text style={styles.sortLabel}>Sort</Text>
+        <View style={{ flex: 1 }}>
+          <Segmented label="Sort by" value={sort} onChange={setSort}
+            options={[{ value: 'popularity', label: 'Popular' }, { value: 'relevance', label: 'For you' }]} />
+        </View>
+      </View>
+      {sort === 'relevance' ? <Muted>Sorted by the genres you picked. Change them in your profile.</Muted> : null}
+      <ErrorText>{error}</ErrorText>
+    </View>
+  );
+
+  const profileButton = () => (
+    <Pressable accessibilityRole="button" accessibilityLabel="Profile" onPress={() => router.push('/profile')} hitSlop={8}
+      style={styles.avatar}>
+      <Text style={styles.avatarText}>{(profile?.nickname ?? '?').slice(0, 1).toUpperCase()}</Text>
+    </Pressable>
+  );
+
+  const data = view === 'games' ? games : movies;
+  const empty = data && !data.length ? (
+    <View style={{ padding: spacing.xl }}>
+      <Muted style={{ textAlign: 'center' }}>No games yet. New ones are added regularly, so pull down to refresh.</Muted>
+    </View>
+  ) : null;
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+    <>
+      <Stack.Screen options={{ headerRight: profileButton }} />
+      {data === null && !error ? (
+        <Loading />
+      ) : view === 'games' ? (
+        <FlatList
+          data={games ?? []}
+          keyExtractor={(g) => g.id}
+          contentInsetAdjustmentBehavior="automatic"
+          ListHeaderComponent={header}
+          ListEmptyComponent={empty}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.textMuted} />}
+          renderItem={({ item }) => (
+            <GameRow name={item.name} movieTitle={item.movie_title} iconUrl={item.icon_url} locked={item.locked}
+              ageRating={item.age_rating} onPress={() => openGame(item)} />
+          )}
+          ListFooterComponent={<View style={styles.footer}><LegalFooter /></View>}
+        />
+      ) : (
+        <FlatList
+          data={movies ?? []}
+          keyExtractor={(m) => String(m.tmdb_id)}
+          contentInsetAdjustmentBehavior="automatic"
+          ListHeaderComponent={header}
+          ListEmptyComponent={empty}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.textMuted} />}
+          renderItem={({ item }) => (
+            <MovieRow title={item.title} posterPath={item.poster_path} year={item.release_year} gameCount={item.game_count}
+              onPress={() => router.push({ pathname: '/movie/[id]', params: { id: String(item.tmdb_id), title: item.title } })} />
+          )}
+          ListFooterComponent={<View style={styles.footer}><LegalFooter /></View>}
+        />
+      )}
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+  controls: { padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.md },
+  sortRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  sortLabel: { color: colors.textMuted, fontSize: 14, fontWeight: '600' },
+  footer: { paddingHorizontal: spacing.lg },
+  avatar: {
+    width: 34, height: 34, borderRadius: 17, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center',
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  avatarText: { color: colors.accentText, fontSize: 16, fontWeight: '800' },
 });

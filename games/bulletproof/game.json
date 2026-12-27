@@ -1,0 +1,14 @@
+{
+  "slug": "bulletproof",
+  "name": "Bulletproof",
+  "description": "Dodge a hail of bullets in slow motion. Lean back, freeze them mid-air, survive 10 levels.",
+  "movieTmdbId": 603,
+  "genres": [28, 878],
+  "ageRating": 13,
+  "orientation": "any",
+  "version": "1.0.0",
+  "icon": "icon.png",
+  "source": "../../../Matrix bulletproof",
+  "include": ["index.html", "css/", "js/"],
+  "entry": "index.html"
+}
