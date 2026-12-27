@@ -179,3 +179,16 @@ npx expo-doctor     # dependency and config checks
 ```
 
 Movie Minigames is an independent fan project, not affiliated with or endorsed by any film studio. This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+---
+
+## Working on the project (how changes reach people)
+
+```sh
+npm install
+npm run setup:hooks   # once per clone: turns on .githooks/pre-push, which refuses pushes to main
+npm run typecheck     # tsc --noEmit
+npm test              # unit tests (node --test)
+```
+
+Every change is a short branch → Vercel preview → pull request into `main`. `main` is protected (PR only, the `check` job must pass). See `CLAUDE.md` for the path to production and the definition of done.
