@@ -47,3 +47,6 @@ example
 # Vercel
 .vercel/
 docs/_report.html
+
+.vercel
+.env*

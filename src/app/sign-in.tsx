@@ -8,12 +8,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Disclaimer } from '@/components/attribution';
 import { SocialSignIn } from '@/components/social-sign-in';
 import { Button, Divider, ErrorText, Screen, Subtitle, TextField } from '@/components/ui';
+import { flags } from '@/lib/flags';
 import { friendlyError, supabase } from '@/lib/supabase';
 import { colors, spacing } from '@/lib/theme';
 
 export default function SignIn() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -47,8 +49,14 @@ export default function SignIn() {
 
         <TextField label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email"
           keyboardType="email-address" textContentType="emailAddress" />
-        <TextField label="Password" value={password} onChangeText={setPassword} secureTextEntry
+        <TextField label="Password" value={password} onChangeText={setPassword} secureTextEntry={!showPassword}
           autoComplete="current-password" textContentType="password" onSubmitEditing={signIn} />
+        {flags.showPasswordToggle ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+            onPress={() => setShowPassword((v) => !v)} style={{ alignSelf: 'flex-end', padding: spacing.xs }}>
+            <Text style={{ color: colors.accent, fontSize: 15 }}>{showPassword ? 'Hide password' : 'Show password'}</Text>
+          </Pressable>
+        ) : null}
         <ErrorText>{error}</ErrorText>
         <Button title="Sign in" onPress={signIn} loading={busy} />
         <Pressable accessibilityRole="button" onPress={forgot} style={{ alignSelf: 'center', padding: spacing.sm }}>
